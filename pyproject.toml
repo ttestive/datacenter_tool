@@ -8,6 +8,11 @@ dependencies = [
     "bac0>=2025.9.15",
     "pip>=26.1.1",
     "pycryptodome>=3.23.0",
+    "pymodbus>=3.7,<3.10",
     "pysnmp>=7.1.26",
     "snmpy>=1.0.0",
+    "pydantic>=2.6",
+    "pydantic-settings>=2.2",
+    "structlog>=24.1",
+    "pyyaml>=6.0",
 ]

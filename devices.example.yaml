@@ -1,0 +1,61 @@
+# Example device fixture for local development.
+# Copy to devices.yaml and edit for your environment. The scheduler will load
+# devices.yaml if present, otherwise fall back to this example.
+
+devices:
+  - id: rack-01-pdu
+    name: "Rack 01 PDU (Modbus simulator)"
+    protocol: modbus_tcp
+    interval_sec: 2.0
+    config:
+      host: 127.0.0.1
+      port: 5020
+      unit_id: 1
+      byte_order: be
+      register_type: holding
+    points:
+      - metric: voltage
+        address: 0
+        data_type: float32
+        unit: V
+      - metric: current
+        address: 2
+        data_type: float32
+        unit: A
+      - metric: power
+        address: 4
+        data_type: uint32
+        unit: W
+
+  - id: switch-core-01
+    name: "Core switch (SNMP simulator)"
+    protocol: snmp_v2c
+    interval_sec: 5.0
+    config:
+      host: 127.0.0.1
+      port: 1611
+      community: public
+      timeout_sec: 2.0
+    points:
+      - metric: uptime
+        address: "1.3.6.1.2.1.1.3.0"
+        data_type: timeticks
+      - metric: sys_descr
+        address: "1.3.6.1.2.1.1.1.0"
+        data_type: string
+
+  # Uncomment to enable BACnet (requires a reachable BACnet/IP device).
+  # - id: chiller-01
+  #   name: "Chiller 01 (BACnet)"
+  #   protocol: bacnet_ip
+  #   interval_sec: 10.0
+  #   config:
+  #     device_address: "192.168.1.50"
+  #     device_instance: 1001
+  #   points:
+  #     - metric: supply_temp
+  #       address: "analogInput:1"
+  #       unit: C
+  #     - metric: return_temp
+  #       address: "analogInput:2"
+  #       unit: C
