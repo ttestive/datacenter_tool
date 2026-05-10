@@ -2,7 +2,7 @@
 services:
   mongodb:
     image: mongo:7
-    container_name: mongodb
+    container_name: dct-mongodb
     ports:
       - "27017:27017"
     environment:
@@ -14,11 +14,11 @@ services:
       - ./init:/docker-entrypoint-initdb.d:ro
     restart: unless-stopped
     networks:
-      - mongo-network
+      - dct-network
 
   mongo-express:
     image: mongo-express:latest
-    container_name: mongo-express
+    container_name: dct-mongo-express
     ports:
       - "8081:8081"
     environment:
@@ -30,11 +30,61 @@ services:
     depends_on:
       - mongodb
     networks:
-      - mongo-network
+      - dct-network
+
+  timescaledb:
+    image: timescale/timescaledb:latest-pg16
+    container_name: dct-timescaledb
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=admin
+      - POSTGRES_PASSWORD=admin123
+      - POSTGRES_DB=datacenter
+    volumes:
+      - timescaledb-data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d datacenter"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - dct-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: dct-redis
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - dct-network
+
+  nats:
+    image: nats:2.10-alpine
+    container_name: dct-nats
+    ports:
+      - "4222:4222"   # client connections
+      - "8222:8222"   # http monitoring
+    command: ["-js", "-m", "8222"]   # JetStream + monitoring
+    restart: unless-stopped
+    networks:
+      - dct-network
 
 networks:
-  mongo-network:
+  dct-network:
     driver: bridge
 
 volumes:
   mongodb-data:
+  timescaledb-data:
+  redis-data:
