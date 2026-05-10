@@ -1,0 +1,13 @@
+[project]
+name = "datacenter-tool"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "bac0>=2025.9.15",
+    "pip>=26.1.1",
+    "pycryptodome>=3.23.0",
+    "pysnmp>=7.1.26",
+    "snmpy>=1.0.0",
+]
